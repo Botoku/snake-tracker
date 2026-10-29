@@ -61,8 +61,8 @@ async function findSnakeByOwnerId(id: string): Promise<any> {
   }
 }
 
-async function getSnakeInfoQuery(id:string): Promise<any> {
-  const snakeID = id
+async function getSnakeInfoQuery(id: string): Promise<any> {
+  const snakeID = id;
   if (!snakeID) throw new Error("snakeid is required");
   console.log(snakeID);
   const findIndividualSnakeQuery = `
@@ -75,9 +75,23 @@ async function getSnakeInfoQuery(id:string): Promise<any> {
     return result[0] ?? null;
   } catch (error) {
     console.error("Error getting snake info");
-    throw(error);
-
+    throw error;
   }
 }
 
-export { findSnakeByOwnerId, createSnakeEntry, getSnakeInfoQuery };
+async function deleteSnake(id: string): Promise<any> {
+  const snakeId = id;
+  if (!snakeId) throw new Error("snake id is required");
+  const deleteSnakeQuery = `
+    DELETE FROM snakes where id = $1;
+  `;
+
+  try {
+    const result = await query(deleteSnakeQuery, [snakeId]);
+    return result[0] ?? null;
+  } catch (error) {
+    throw error;
+  }
+}
+
+export { findSnakeByOwnerId, createSnakeEntry, getSnakeInfoQuery, deleteSnake };

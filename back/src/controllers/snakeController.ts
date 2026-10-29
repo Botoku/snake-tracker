@@ -1,6 +1,7 @@
 import type { RequestHandler } from "express";
 import {
   createSnakeEntry,
+  deleteSnake,
   findSnakeByOwnerId,
   getSnakeInfoQuery,
 } from "../models/snakeQueries.js";
@@ -108,10 +109,21 @@ const getSnakeInfo: RequestHandler = async (req, res,next) => {
   }
 }
 
+const deleteSnakeContorller: RequestHandler =async(req, res, next) =>{
+  const snakeId = req.params.snakeId
+  try {
+    const deletedSnake = await deleteSnake(snakeId)
+    res.status(200).json(deletedSnake)
+  } catch (error) {
+    next(error)
+  }
+}
+
 export {
   getAllSnakeByOwnerId,
   createSnake,
   createFeeding,
   getAllSnakeFeedings,
-  getSnakeInfo
+  getSnakeInfo,
+  deleteSnakeContorller
 };
