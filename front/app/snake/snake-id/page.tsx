@@ -20,6 +20,9 @@ const SnakePage = () => {
 
   console.log(snakeId, "ID");
 
+  const controller = new AbortController();
+  const signal = controller.signal;
+
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -27,7 +30,7 @@ const SnakePage = () => {
         setErrorInfo(null);
         const res = await fetch(
           `${process.env.NEXT_PUBLIC_BACKEND_URL}/snakes/feedings/${snakeId}`,
-          { credentials: "include" },
+          { credentials: "include", signal },
         );
 
         const data = await res.json();
@@ -38,6 +41,9 @@ const SnakePage = () => {
       }
     };
     fetchData();
+    return () => {
+      controller.abort;
+    };
   }, [snakeId]);
 
   useEffect(() => {
@@ -47,6 +53,7 @@ const SnakePage = () => {
       try {
         const res = await fetch(
           `${process.env.NEXT_PUBLIC_BACKEND_URL!}/snakes/snake/${snakeId}`,
+          { signal },
         );
 
         if (!res.ok) throw new Error("Error getting snake info");
@@ -59,6 +66,9 @@ const SnakePage = () => {
     };
 
     getInfo();
+    return () => {
+      controller.abort;
+    };
   }, [snakeId]);
   if (errorInfo)
     return (
