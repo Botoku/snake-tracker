@@ -50,15 +50,11 @@ async function createSnakeEntry(data: Snake) {
 
 async function findSnakeByOwnerId(id: string): Promise<any> {
   const findSnakeQuery = `
-  SELECT * FROM snakes WHERE owner_ids = $1 ORDER BY name
+  SELECT * FROM WHERE $1 = ANY(owner_ids) ORDER BY name
   `;
 
-  try {
-    const result = await query(findSnakeQuery, [[id]]);
-    return result;
-  } catch (error) {
-    console.log("Error fetching snake");
-  }
+  const result = await query(findSnakeQuery, [[id]]);
+  return result;
 }
 
 async function getSnakeInfoQuery(id: string): Promise<any> {

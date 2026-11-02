@@ -12,6 +12,9 @@ import {
 
 const getAllSnakeByOwnerId: RequestHandler = async (req, res, next) => {
   const ownerId = req.params.ownerId;
+  if(ownerId !== req.user!.id){
+    return res.status(403).json({message: `${ownerId} does not match ownerID`})
+  }
   try {
     const snakes = await findSnakeByOwnerId(ownerId);
     console.log(snakes);
@@ -97,27 +100,29 @@ const getAllSnakeFeedings: RequestHandler = async (req, res, next) => {
   }
 };
 
-const getSnakeInfo: RequestHandler = async (req, res,next) => {
-  const snakeId = req.params.snakeId
+const getSnakeInfo: RequestHandler = async (req, res, next) => {
+  const snakeId = req.params.snakeId;
   try {
-    const snakeInfo = await getSnakeInfoQuery(snakeId)
-    res.status(200).json(snakeInfo)
-
+    const snakeInfo = await getSnakeInfoQuery(snakeId);
+    res.status(200).json(snakeInfo);
   } catch (error) {
-    console.log(error)
-    next(error)
+    console.log(error);
+    next(error);
   }
-}
+};
 
-const deleteSnakeContorller: RequestHandler =async(req, res, next) =>{
-  const snakeId = req.params.snakeId
+const deleteSnakeContorller: RequestHandler = async (req, res, next) => {
+  const snakeId = req.params.snakeId;
   try {
-    const deletedSnake = await deleteSnake(snakeId, req.user!.id)
-    res.status(200).json(deletedSnake)
+    const deletedSnake = await deleteSnake(snakeId, req.user!.id);
+    if (!deleteSnake) {
+      res.status(404).json({ message: "Snake not found" });
+    }
+    res.status(200).json(deletedSnake);
   } catch (error) {
-    next(error)
+    next(error);
   }
-}
+};
 
 export {
   getAllSnakeByOwnerId,
@@ -125,5 +130,5 @@ export {
   createFeeding,
   getAllSnakeFeedings,
   getSnakeInfo,
-  deleteSnakeContorller
+  deleteSnakeContorller,
 };

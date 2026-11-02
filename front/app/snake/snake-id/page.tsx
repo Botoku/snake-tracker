@@ -16,15 +16,23 @@ const SnakePage = () => {
   const snakeId = params.get("snakeId");
   const [feedingData, setFeedingData] = useState<Feeding[] | null>(null);
   const [snakeInfo, setSnakeInfo] = useState<Snake | null>(null);
+  const [errorInfo, setErrorInfo] = useState<string | null>(null);
 
   console.log(snakeId, "ID");
 
   useEffect(() => {
     const fetchData = async () => {
       if (!snakeId) return;
+      setErrorInfo(null);
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_BACKEND_URL}/snakes/feedings/${snakeId}`,{credentials:'include'}
+        `${process.env.NEXT_PUBLIC_BACKEND_URL}/snakes/feedings/${snakeId}`,
+        { credentials: "include" },
       );
+
+      if (!res.ok) {
+        setErrorInfo("Error fetching snakes");
+        return;
+      }
       const data = await res.json();
       setFeedingData(data);
       console.log(data);
@@ -51,6 +59,12 @@ const SnakePage = () => {
 
     getInfo();
   }, [snakeId]);
+  if (errorInfo)
+    return (
+      <div>
+        <p>Something went wrong please try again!</p>
+      </div>
+    );
 
   return (
     <Suspense fallback={<p>Loading...</p>}>

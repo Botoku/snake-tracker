@@ -11,6 +11,7 @@ const SnakeList = () => {
   const snakes = useSnakeListStore((state) => state.snakes);
   // const [snakes, setSnakes] = useState<Snake[] | null>(null);
   const [loading, setLoading] = useState(true);
+  const [errorInfo, setErrorInfo] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user?.id) {
@@ -25,6 +26,10 @@ const SnakeList = () => {
           `${process.env.NEXT_PUBLIC_BACKEND_URL}/snakes/${user.id}`,
           { credentials: "include" },
         );
+        if(!res.ok){
+          setErrorInfo("something went wrong while fetching snakes!")
+          return
+        }
         const data = await res.json();
         // setSnakes(data);
         addSnakesToStore(data);
@@ -46,7 +51,7 @@ const SnakeList = () => {
       );
       if (res.ok) {
         console.log("snake deleted successfully");
-        deleteSnakeFromStore(snakeId)
+        deleteSnakeFromStore(snakeId);
       }
     } catch (error) {
       console.log("failed to delete snake");
@@ -54,6 +59,9 @@ const SnakeList = () => {
   };
 
   console.log(snakes);
+  if(errorInfo) return <div>
+    <p>{errorInfo}</p>
+  </div>
   return (
     <div className="bg-primary-900 gap-3  grid grid-cols-1 md:grid-cols-3">
       {snakes &&
