@@ -21,28 +21,29 @@ const SnakePage = () => {
   console.log(snakeId, "ID");
 
   useEffect(() => {
-    const fetchData = async () => {
-      if (!snakeId) return;
-      setErrorInfo(null);
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_BACKEND_URL}/snakes/feedings/${snakeId}`,
-        { credentials: "include" },
-      );
+    try {
+      const fetchData = async () => {
+        if (!snakeId) return;
+        setErrorInfo(null);
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_BACKEND_URL}/snakes/feedings/${snakeId}`,
+          { credentials: "include" },
+        );
 
-      if (!res.ok) {
-        setErrorInfo("Error fetching snakes");
-        return;
-      }
-      const data = await res.json();
-      setFeedingData(data);
-      console.log(data);
-    };
-
-    fetchData();
+        const data = await res.json();
+        setFeedingData(data);
+        console.log(data);
+      };
+      fetchData();
+    } catch (error) {
+      setErrorInfo("Error fetching snakes");
+    }
   }, [snakeId]);
 
   useEffect(() => {
     const getInfo = async () => {
+      setErrorInfo(null);
+
       try {
         const res = await fetch(
           `${process.env.NEXT_PUBLIC_BACKEND_URL!}/snakes/snake/${snakeId}`,

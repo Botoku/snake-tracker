@@ -50,10 +50,10 @@ async function createSnakeEntry(data: Snake) {
 
 async function findSnakeByOwnerId(id: string): Promise<any> {
   const findSnakeQuery = `
-  SELECT * FROM WHERE $1 = ANY(owner_ids) ORDER BY name
+  SELECT * FROM snakes WHERE $1 = ANY(owner_ids) ORDER BY name
   `;
 
-  const result = await query(findSnakeQuery, [[id]]);
+  const result = await query(findSnakeQuery, [id]);
   return result;
 }
 

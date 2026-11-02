@@ -26,15 +26,16 @@ const SnakeList = () => {
           `${process.env.NEXT_PUBLIC_BACKEND_URL}/snakes/${user.id}`,
           { credentials: "include" },
         );
-        if(!res.ok){
-          setErrorInfo("something went wrong while fetching snakes!")
-          return
+        if (!res.ok) {
+          setErrorInfo("something went wrong while fetching snakes!");
+          return;
         }
         const data = await res.json();
         // setSnakes(data);
         addSnakesToStore(data);
       } catch (error) {
         console.error("Failed to fetch snakes:", error);
+        setErrorInfo("something went wrong while fetching snakes!");
       } finally {
         setLoading(false);
       }
@@ -59,9 +60,12 @@ const SnakeList = () => {
   };
 
   console.log(snakes);
-  if(errorInfo) return <div>
-    <p>{errorInfo}</p>
-  </div>
+  if (errorInfo)
+    return (
+      <div>
+        <p>{errorInfo}</p>
+      </div>
+    );
   return (
     <div className="bg-primary-900 gap-3  grid grid-cols-1 md:grid-cols-3">
       {snakes &&

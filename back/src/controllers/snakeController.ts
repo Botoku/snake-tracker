@@ -115,8 +115,8 @@ const deleteSnakeContorller: RequestHandler = async (req, res, next) => {
   const snakeId = req.params.snakeId;
   try {
     const deletedSnake = await deleteSnake(snakeId, req.user!.id);
-    if (!deleteSnake) {
-      res.status(404).json({ message: "Snake not found" });
+    if (!deletedSnake) {
+      return res.status(404).json({ message: "Snake not found" });
     }
     res.status(200).json(deletedSnake);
   } catch (error) {
