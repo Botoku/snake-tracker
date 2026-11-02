@@ -21,8 +21,8 @@ const SnakePage = () => {
   console.log(snakeId, "ID");
 
   useEffect(() => {
-    try {
-      const fetchData = async () => {
+    const fetchData = async () => {
+      try {
         if (!snakeId) return;
         setErrorInfo(null);
         const res = await fetch(
@@ -33,11 +33,11 @@ const SnakePage = () => {
         const data = await res.json();
         setFeedingData(data);
         console.log(data);
-      };
-      fetchData();
-    } catch (error) {
-      setErrorInfo("Error fetching snakes");
-    }
+      } catch (error) {
+        setErrorInfo("Error fetching snakes");
+      }
+    };
+    fetchData();
   }, [snakeId]);
 
   useEffect(() => {
