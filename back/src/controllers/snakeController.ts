@@ -112,7 +112,7 @@ const getSnakeInfo: RequestHandler = async (req, res,next) => {
 const deleteSnakeContorller: RequestHandler =async(req, res, next) =>{
   const snakeId = req.params.snakeId
   try {
-    const deletedSnake = await deleteSnake(snakeId)
+    const deletedSnake = await deleteSnake(snakeId, req.user!.id)
     res.status(200).json(deletedSnake)
   } catch (error) {
     next(error)

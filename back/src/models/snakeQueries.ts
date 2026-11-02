@@ -79,15 +79,16 @@ async function getSnakeInfoQuery(id: string): Promise<any> {
   }
 }
 
-async function deleteSnake(id: string): Promise<any> {
-  const snakeId = id;
+async function deleteSnake(snakeId: string, userId: string): Promise<any> {
+  // const snakeId = snakeId;
   if (!snakeId) throw new Error("snake id is required");
   const deleteSnakeQuery = `
-    DELETE FROM snakes where id = $1;
+    DELETE FROM snakes where id = $1 AND $2 =ANY(owner_ids)
+    RETURNING id;
   `;
 
   try {
-    const result = await query(deleteSnakeQuery, [snakeId]);
+    const result = await query(deleteSnakeQuery, [snakeId, userId]);
     return result[0] ?? null;
   } catch (error) {
     throw error;

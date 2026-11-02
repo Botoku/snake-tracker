@@ -6,8 +6,9 @@ import React, { useEffect, useState } from "react";
 
 const SnakeList = () => {
   const user = useUserInfoStore((state) => state.user);
- const addSnakesToStore = useSnakeListStore((state) => state.setSnakes)
- const snakes = useSnakeListStore((state) => state.snakes)
+  const addSnakesToStore = useSnakeListStore((state) => state.setSnakes);
+  const deleteSnakeFromStore = useSnakeListStore((state) => state.deleteSnake);
+  const snakes = useSnakeListStore((state) => state.snakes);
   // const [snakes, setSnakes] = useState<Snake[] | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -22,10 +23,11 @@ const SnakeList = () => {
       try {
         const res = await fetch(
           `${process.env.NEXT_PUBLIC_BACKEND_URL}/snakes/${user.id}`,
+          { credentials: "include" },
         );
         const data = await res.json();
         // setSnakes(data);
-        addSnakesToStore(data)
+        addSnakesToStore(data);
       } catch (error) {
         console.error("Failed to fetch snakes:", error);
       } finally {
@@ -36,23 +38,43 @@ const SnakeList = () => {
     fetchSnakes();
   }, [user?.id]);
 
+  const handleSnakeDelete = async (snakeId: number) => {
+    try {
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_BACKEND_URL}/snakes/snake/${snakeId}`,
+        { method: "DELETE", credentials: "include" },
+      );
+      if (res.ok) {
+        console.log("snake deleted successfully");
+        deleteSnakeFromStore(snakeId)
+      }
+    } catch (error) {
+      console.log("failed to delete snake");
+    }
+  };
+
+  console.log(snakes);
   return (
     <div className="bg-primary-900 gap-3  grid grid-cols-1 md:grid-cols-3">
       {snakes &&
         snakes?.map((snake) => (
-          <Link
-            className="bg-white p-3 rounded"
-            href={`/snake/snake-id?snakeId=${snake.id}`}
-            key={snake.id}
-          >
-            <p className="text-primary-800 text-xs">{snake.species}</p>
-            <p className="text-black font-bold text-xl">{snake.name}</p>
+          <div className="bg-white p-3 rounded" key={snake.id}>
+            <Link href={`/snake/snake-id?snakeId=${snake.id}`}>
+              <p className="text-primary-800 text-xs">{snake.species}</p>
+              <p className="text-black font-bold text-xl">{snake.name}</p>
 
-            <div className="bg-gray-300 text-black w-1/3 p-3 rounded-md">
-              <p className="text-xs">Morph</p>
-              <p className="font-bold">{snake.morph}</p>
-            </div>
-          </Link>
+              <div className="bg-gray-300 text-black w-1/3 p-3 rounded-md">
+                <p className="text-xs">Morph</p>
+                <p className="font-bold">{snake.morph}</p>
+              </div>
+            </Link>
+            <p
+              onClick={() => handleSnakeDelete(snake.id)}
+              className="text-black"
+            >
+              Delete
+            </p>
+          </div>
         ))}
     </div>
   );

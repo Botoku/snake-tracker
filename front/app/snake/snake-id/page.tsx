@@ -23,7 +23,7 @@ const SnakePage = () => {
     const fetchData = async () => {
       if (!snakeId) return;
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_BACKEND_URL}/snakes/feedings/${snakeId}`,
+        `${process.env.NEXT_PUBLIC_BACKEND_URL}/snakes/feedings/${snakeId}`,{credentials:'include'}
       );
       const data = await res.json();
       setFeedingData(data);

@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { Snake } from "./types";
+import { initGetModelName } from "better-auth/adapters";
 
 interface User {
   id: string;
@@ -17,6 +18,7 @@ interface SnakeList {
   snakes: null | Snake[];
   setSnakes: (snakes: Snake[]) => void;
   addSnake: (snake: Snake) => void;
+  deleteSnake: (snakeId: number) => void;
 }
 
 export const useUserInfoStore = create<AuthState>()((set) => ({
@@ -32,4 +34,5 @@ export const useSnakeListStore = create<SnakeList>((set) => ({
   setSnakes: (snakes) => set({ snakes }),
   addSnake: (snake) =>
     set((state) => ({ snakes: [...(state.snakes ?? []), snake] })),
+  deleteSnake: (snake: number) => set((state) => ({snakes:state.snakes?.filter(item=> item.id !== snake)}))
 }));
