@@ -11,6 +11,7 @@ const SnakeList = () => {
   const snakes = useSnakeListStore((state) => state.snakes);
   // const [snakes, setSnakes] = useState<Snake[] | null>(null);
   const [loading, setLoading] = useState(true);
+  const [snakeToDelete, setSnakeToDelete] = useState<null | Snake>(null);
   const [errorInfo, setErrorInfo] = useState<string | null>(null);
 
   useEffect(() => {
@@ -45,6 +46,11 @@ const SnakeList = () => {
   }, [user?.id]);
 
   const handleSnakeDelete = async (snakeId: number) => {
+    const snake = snakes?.find((snake) => snake.id === snakeId);
+    setSnakeToDelete(snake!);
+  };
+
+  const confirmSnakeDelete = async (snakeId: number) => {
     try {
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_BACKEND_URL}/snakes/snake/${snakeId}`,
@@ -53,6 +59,7 @@ const SnakeList = () => {
       if (res.ok) {
         console.log("snake deleted successfully");
         deleteSnakeFromStore(snakeId);
+        setSnakeToDelete(null);
       }
     } catch (error) {
       console.log("failed to delete snake");
@@ -88,6 +95,18 @@ const SnakeList = () => {
             </p>
           </div>
         ))}
+
+      {snakeToDelete && (
+        <div>
+          <p>Are you sure you want to delete {snakeToDelete.name}</p>
+          <button onClick={() => confirmSnakeDelete(snakeToDelete.id)}>
+            Yes
+          </button>
+          <button onClick={() => setSnakeToDelete(null)}>
+            No, Cancel Delete
+          </button>
+        </div>
+      )}
     </div>
   );
 };
