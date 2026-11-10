@@ -43,18 +43,22 @@ async function createSnakeEntry(data: Snake) {
 
     return results[0];
   } catch (error) {
-    console.log(error);
+    throw(error);
   }
 }
 // };
 
 async function findSnakeByOwnerId(id: string): Promise<any> {
-  const findSnakeQuery = `
+  try {
+    const findSnakeQuery = `
   SELECT * FROM snakes WHERE $1 = ANY(owner_ids) ORDER BY name
   `;
 
-  const result = await query(findSnakeQuery, [id]);
-  return result;
+    const result = await query(findSnakeQuery, [id]);
+    return result;
+  } catch (err) {
+    throw err;
+  }
 }
 
 async function getSnakeInfoQuery(id: string): Promise<any> {

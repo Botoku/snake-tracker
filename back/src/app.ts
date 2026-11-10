@@ -32,13 +32,19 @@ console.log(
   "variables",
 );
 app.set("trust proxy", 1);
-
 const limiter = rateLimit({
   windowMs: 1 * 60 * 1000, // 1 minute
-  max: 20,
+  limit: 80,
 });
 // Apply rate limiter to all requests
 app.use(limiter);
+app.use(
+  "/auth",
+  rateLimit({
+    windowMs: 1 * 60 * 1000, // 1 minute
+    limit: 15,
+  }),
+);
 // Serve static files
 
 // const __dirname = dirname(fileURLToPath(import.meta.url))
