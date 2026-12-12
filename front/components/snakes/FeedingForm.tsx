@@ -1,9 +1,14 @@
 "use client";
 import { preyItemDetails } from "@/lib/animalInfo/snakeDetails";
+import type { Feeding } from "@/lib/types";
 import { useSearchParams } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 
-const FeedingForm = () => {
+const FeedingForm = ({
+  onFeedingCreated,
+}: {
+  onFeedingCreated: (feeding: Feeding) => void;
+}) => {
   const initialState = {
     snake_id: "",
     feeding_date: "",
@@ -39,7 +44,7 @@ const FeedingForm = () => {
       if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
 
       const data = await response.json();
-      console.log(data);
+      onFeedingCreated(data);
     } catch (error) {
       console.error(error);
       // TODO: Add userfacing error feedback

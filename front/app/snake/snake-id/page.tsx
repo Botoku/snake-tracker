@@ -18,6 +18,16 @@ const SnakePage = () => {
   const [snakeInfo, setSnakeInfo] = useState<Snake | null>(null);
   const [errorInfo, setErrorInfo] = useState<string | null>(null);
 
+  const handleFeedingCreated = (feeding: Feeding) => {
+    setFeedingData((currentFeedings) =>
+      [...(currentFeedings ?? []), feeding].sort(
+        (a, b) =>
+          new Date(a.feeding_date).getTime() -
+          new Date(b.feeding_date).getTime(),
+      ),
+    );
+  };
+
   console.log(snakeId, "ID");
 
   const controller = new AbortController();
@@ -82,7 +92,7 @@ const SnakePage = () => {
       <div className="w-[90%] mx-auto pt-10">
         {/* TODO: ADD functionality for uploading and displaying images */}
         <SnakePageInfoHero info={snakeInfo || null} />
-        <FeedingForm />
+        <FeedingForm onFeedingCreated={handleFeedingCreated} />
         <SnakeFeedingLogs feedingData={feedingData} />
       </div>
     </Suspense>

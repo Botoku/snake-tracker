@@ -13,6 +13,7 @@ const SnakeList = () => {
   const [loading, setLoading] = useState(true);
   const [snakeToDelete, setSnakeToDelete] = useState<null | Snake>(null);
   const [errorInfo, setErrorInfo] = useState<string | null>(null);
+  const [deleteErrorInfo, setDeleteErrorInfo] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user?.id) {
@@ -45,9 +46,10 @@ const SnakeList = () => {
     fetchSnakes();
   }, [user?.id]);
 
-  const handleSnakeDelete = async (snakeId: number) => {
-    const snake = snakes?.find((snake) => snake.id === snakeId);
-    setSnakeToDelete(snake!);
+  const handleSnakeDelete = (snake: Snake) => {
+    // brings up popup before snake delete confirmation
+    setErrorInfo(null);
+    setSnakeToDelete(snake);
   };
 
   const confirmSnakeDelete = async (snakeId: number) => {
@@ -60,9 +62,12 @@ const SnakeList = () => {
         console.log("snake deleted successfully");
         deleteSnakeFromStore(snakeId);
         setSnakeToDelete(null);
+      } else {
+        setDeleteErrorInfo("failed to delete snake");
       }
     } catch (error) {
-      console.log("failed to delete snake");
+      console.log(error);
+      setDeleteErrorInfo("failed to delete snake");
     }
   };
 
@@ -73,6 +78,7 @@ const SnakeList = () => {
         <p>{errorInfo}</p>
       </div>
     );
+    if(loading) return <p>Loading....</p>
   return (
     <div className="bg-primary-900 gap-3  grid grid-cols-1 md:grid-cols-3">
       {snakes &&
@@ -87,22 +93,28 @@ const SnakeList = () => {
                 <p className="font-bold">{snake.morph}</p>
               </div>
             </Link>
-            <p
-              onClick={() => handleSnakeDelete(snake.id)}
+            <button
+              onClick={() => handleSnakeDelete(snake)}
               className="text-black"
             >
               Delete
-            </p>
+            </button>
           </div>
         ))}
 
       {snakeToDelete && (
-        <div>
+        <div className="absolute left-1/2 top-1/2 -translate-1/2 bg-white text-black w-max p-8">
           <p>Are you sure you want to delete {snakeToDelete.name}</p>
           <button onClick={() => confirmSnakeDelete(snakeToDelete.id)}>
             Yes
           </button>
-          <button onClick={() => setSnakeToDelete(null)}>
+          {deleteErrorInfo && <p>{deleteErrorInfo}</p>}
+          <button
+            onClick={() => {
+              setErrorInfo(null);
+              setSnakeToDelete(null);
+            }}
+          >
             No, Cancel Delete
           </button>
         </div>
